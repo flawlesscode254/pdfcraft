@@ -259,13 +259,20 @@ archive in `dist/`, run the following on an amd64 host.
 Check the reported version against the archive. For arm64 use the `aarch64` tarball,
 `$context/cli-arm64` and `linux/arm64`. To produce a two-platform archive with a Buildx
 builder that supports OCI export, extract both tarballs of the same version into
-their respective subdirectories and replace `--platform linux/amd64 --load` with
-`--platform linux/amd64,linux/arm64 --output type=oci,dest=pdfcraft-cli.oci.tar`.
+their respective subdirectories and run a separate build with
+`--platform linux/amd64,linux/arm64 --output type=oci,dest=pdfcraft-cli.oci.tar`
+in place of `--platform linux/amd64 --load -t ...`. That export only writes the
+archive. It loads no image into the local Docker image store, so do not run
+`docker run` with the version tag after it: Docker would use an older local image
+with that tag or try to pull it. Run the version check and the examples below on
+the `--load` build of each architecture, and treat the archive as an unverified
+export of the same context.
 
 The default command shows help. To inspect a file or start the [MCP server](mcp.md)
 over stdio, put the input files in `input/` and create an empty `output/` first.
 The example uses the calling Linux user's permissions for the mounts. Run it as a
-non-root user. Keep stdin open with `-i` and omit a terminal for MCP.
+non-root user. These commands use the locally loaded `pdfcraft-cli:0.23.2` image
+from the `--load` build above. Keep stdin open with `-i` and omit a terminal for MCP.
 
 ```sh
 docker run --rm --network none --user "$(id -u):$(id -g)" \
