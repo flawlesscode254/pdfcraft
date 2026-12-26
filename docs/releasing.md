@@ -270,8 +270,13 @@ export of the same context.
 
 The default command shows help. To inspect a file or start the [MCP server](mcp.md)
 over stdio, put the input files in `input/` and create an empty `output/` first.
-The example uses the calling Linux user's permissions for the mounts. Run it as a
-non-root user. These commands use the locally loaded `pdfcraft-cli:0.23.2` image
+The example passes the calling Linux user's numeric IDs, which gives the container the
+same access to the mounts only on a Docker daemon without user-namespace remapping.
+With rootless Docker or a remapped daemon, `--user` IDs are container IDs that map to
+other host IDs, so the container may be unable to read an owner-only PDF or write
+`output/`. Then map the caller explicitly (in rootless Docker, `--user 0:0` is the
+calling host user) or make the two directories accessible to the mapped ID, and check
+that the container can read `input/` and write `output/`. These commands use the locally loaded `pdfcraft-cli:0.23.2` image
 from the `--load` build above. Keep stdin open with `-i` and omit a terminal for MCP.
 
 ```sh
